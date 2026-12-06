@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>授权码生成器</title><style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f4f4f4;font-family:-apple-system,"PingFang SC",sans-serif;color:#222;padding:calc(env(safe-area-inset-top) + 18px) 16px 40px;max-width:520px}h1{font:500 24px/1.2 "Songti SC",serif;letter-spacing:.1em;margin:8px 0 4px}.sb{color:#999;font-size:12px;letter-spacing:.2em;margin-bottom:18px}.cd{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.05)}label{display:block;font-size:12px;color:#888;margin:12px 0 6px}label:first-child{margin-top:0}input{width:100%;height:46px;border:0;border-radius:12px;background:#f2f2f2;padding:0 14px;font:500 16px Menlo,Consolas,monospace;outline:0;letter-spacing:.05em}.bt{margin-top:16px;height:48px;border-radius:24px;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:.2em;cursor:pointer}.bt.g{background:#eee;color:#333;letter-spacing:.05em;height:38px;margin-top:10px;font-size:14px}.out{margin-top:14px;font:700 21px Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;word-break:break-all;-webkit-user-select:text;user-select:text}.ms{text-align:center;font-size:13px;color:#d33;min-height:18px;margin-top:8px}.ms.ok{color:#2a8a4a}.it{padding:11px 0;border-top:1px solid #f0f0f0;font-size:13px;line-height:1.6;word-break:break-all}.it b{font-family:Menlo,monospace}.it i{font-style:normal;color:#999;font-size:12px}.it em{font-style:normal;color:#d33}h3{margin:0 0 6px;font-size:15px}</style></head><body><h1>授权码生成器</h1><div class="sb">LICENSE ISSUER · 仅管理员使用</div>
+<div class="cd"><label>用户QQ号</label><input id="q" inputmode="numeric" maxlength="12" placeholder="例如 123456789"><label>用户设备码（对方发来的）</label><input id="d" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters"><div class="bt" id="g">生成激活码</div><div class="ms" id="m"></div><div class="out" id="o"></div><div class="bt g" id="c" style="display:none">复制激活码</div></div>
+<div class="cd"><h3>已发放记录 <span id="n" style="color:#999;font-weight:400"></span></h3><input id="s" placeholder="按QQ号或设备码搜索" style="height:40px;margin:6px 0 4px"><div id="l"></div><div class="bt g" id="x">复制全部记录</div></div>
+<script>
+var SECRET='0bd410badb8e6bcf26afed8977279b71';
+var AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function sha256(s){var b=unescape(encodeURIComponent(s)),w=[],i,j,l=b.length,N=(((l+8)>>6)+1)*16;for(i=0;i<N;i++)w[i]=0;for(i=0;i<l;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);w[l>>2]|=0x80<<(24-(l%4)*8);w[(((l+8)>>6)+1)*16-1]=l*8;
+var K=[],H=[],p=[],n=2,c;while(K.length<64){for(c=0;c<p.length&&n%p[c];c++);if(c==p.length){p.push(n);if(H.length<8)H.push((Math.pow(n,.5)%1)*4294967296|0);K.push((Math.pow(n,1/3)%1)*4294967296|0)}n++}
+for(j=0;j<w.length;j+=16){var x=w.slice(j,j+16),a=H.slice(0),t;for(i=0;i<64;i++){if(i>=16){var g0=x[i-15],g1=x[i-2];x[i]=(x[i-16]+(((g0>>>7)|(g0<<25))^((g0>>>18)|(g0<<14))^(g0>>>3))+x[i-7]+(((g1>>>17)|(g1<<15))^((g1>>>19)|(g1<<13))^(g1>>>10)))|0}
+var e=a[4],f=a[5],gg=a[6],hh=a[7],aa=a[0],bb=a[1],cc=a[2];
+var t1=(hh+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&f)^(~e&gg))+K[i]+x[i])|0;
+var t2=((((aa>>>2)|(aa<<30))^((aa>>>13)|(aa<<19))^((aa>>>22)|(aa<<10)))+((aa&bb)^(aa&cc)^(bb&cc)))|0;
+a=[(t1+t2)|0,aa,bb,cc,(a[3]+t1)|0,e,f,gg]}
+for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0}
+var o=[];for(i=0;i<8;i++)for(j=3;j>=0;j--)o.push((H[i]>>>(j*8))&255);return o}
+function b32(by,n){var o='',i;for(i=0;i<n;i++)o+=AL[by[i]%32];return o}
+function fmt(s,g){return s.match(new RegExp('.{1,'+g+'}','g')).join('-')}
+function norm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function mkCode(qq,dev){return fmt(b32(sha256(SECRET+'|'+qq+'|'+norm(dev)),16),4)}
+function okQQ(q){return /^[1-9][0-9]{4,11}$/.test(q)}
+
+var K='lic_issued',R=[];try{R=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+function $(i){return document.getElementById(i)}
+function sv(){localStorage.setItem(K,JSON.stringify(R))}
+function draw(){var f=norm($('s').value),f2=$('s').value.trim(),h='',devs={};R.forEach(function(r){var k=norm(r.dev);(devs[k]=devs[k]||{})[r.qq]=1});
+R.slice().reverse().forEach(function(r){if(f2&&String(r.qq).indexOf(f2)<0&&norm(r.dev).indexOf(f)<0)return;var dup=Object.keys(devs[norm(r.dev)]).length>1;h+='<div class="it">QQ <b>'+r.qq+'</b> · 设备 <b>'+r.dev+'</b>'+(dup?' <em>（该设备已授权给多个QQ）</em>':'')+'<br>码 <b>'+r.code+'</b> <i>'+r.t+'</i></div>'});$('l').innerHTML=h||'<div class="it" style="color:#aaa;text-align:center">暂无记录</div>';$('n').textContent='（'+R.length+'）'}
+$('d').oninput=function(){var u=this.value.toUpperCase(),x=u.match(/([A-Z0-9]{4}[-\s]?){2}[A-Z0-9]{4}/),v=norm(x?x[0]:u).slice(0,12);this.value=v?fmt(v,4):''};$('q').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,12)};$('s').oninput=draw;
+$('g').onclick=function(){var q=$('q').value.trim(),d=norm($('d').value),m=$('m');if(!okQQ(q)){m.className='ms';m.textContent='QQ号格式不正确';return}if(d.length!=12){m.className='ms';m.textContent='设备码应为12位（XXXX-XXXX-XXXX）';return}
+var dv=fmt(d,4),c=mkCode(q,dv),old=R.filter(function(r){return norm(r.dev)==d&&r.qq!=q})[0];$('o').textContent=c;$('c').style.display='flex';m.className='ms ok';m.textContent=old?'已生成（注意：该设备此前已授权给 QQ '+old.qq+'）':'已生成';
+if(!R.some(function(r){return r.qq==q&&norm(r.dev)==d})){R.push({qq:q,dev:dv,code:c,t:new Date().toLocaleString()});sv()}draw()};
+$('c').onclick=function(){try{navigator.clipboard.writeText($('o').textContent)}catch(e){}var b=this;b.textContent='已复制';setTimeout(function(){b.textContent='复制激活码'},1200)};
+$('x').onclick=function(){var t=R.map(function(r){return[r.qq,r.dev,r.code,r.t].join('\t')}).join('\n');try{navigator.clipboard.writeText(t)}catch(e){}var b=this;b.textContent='已复制';setTimeout(function(){b.textContent='复制全部记录'},1200)};
+draw();
+</script></body></html>
